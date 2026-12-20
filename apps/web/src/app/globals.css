@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Height-aware breakpoints: phones held sideways, and laptops with little vertical room. */
+@custom-variant short (@media (max-height: 500px));
+@custom-variant cramped (@media (min-width: 64rem) and (max-height: 820px));
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-celluloid: var(--celluloid);
+  --color-celluloid-dim: var(--celluloid-dim);
+  --color-tungsten: var(--tungsten);
+  --color-steel: var(--steel);
+  --color-grade-sync: var(--grade-sync);
+  --color-grade-drift: var(--grade-drift);
+  --color-grade-break: var(--grade-break);
+  --color-rule: var(--rule);
+
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, serif;
+  --font-chapter: var(--font-barlow), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-dolly: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--ink);
+  color: var(--celluloid);
+  /* glows and grain extend past the edges; never let them scroll sideways */
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible focus everywhere, in tungsten. */
+:focus-visible {
+  outline: 2px solid var(--tungsten);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Chapter-card labels: Barlow Condensed, semibold, uppercase, wide tracking. */
+.label {
+  font-family: var(--font-chapter);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+/* Timecodes: tabular, never jitter in width. */
+.timecode {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings:
+    "tnum" 1,
+    "zero" 1;
+  letter-spacing: 0.02em;
+}
+
+.toplit {
+  background-image: var(--toplight);
+  background-color: var(--ink-raised);
+}
+
+.vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ the stage */
+
+/* On laptops the 2.39:1 stage also fits the window height, so the deck below never falls off. */
+@media (min-width: 64rem) {
+  /* 2:1 on narrow laptops and tablets held sideways, so the slates have room. */
+  .stage-frame {
+    width: min(87.5rem, calc(100% - 3rem), calc((100dvh - var(--stage-reserve, 8rem)) * 2));
+  }
+}
+@media (min-width: 80rem) {
+  .stage-frame {
+    width: min(87.5rem, calc(100% - 3rem), calc((100dvh - var(--stage-reserve, 8rem)) * 2.39));
+  }
+}
+
+/* Big screens: scale the whole interface (it is built in rem) instead of leaving it small. */
+@media (min-width: 1800px) and (min-height: 1050px) {
+  html {
+    font-size: 18px;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1250px) {
+  html {
+    font-size: 20px;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1650px) {
+  html {
+    font-size: 24px;
+  }
+}
+
+/* A precise grid under everything on the stage: felt, not noticed. */
+.stage-grid {
+  background-image:
+    linear-gradient(rgba(237, 230, 214, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237, 230, 214, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
+
+/* ------------------------------------------------------------ projector beam */
+
+.beam {
+  -webkit-mask-image:
+    conic-gradient(
+      from 157deg at 50% 0%,
+      transparent 0deg,
+      #000 13deg,
+      #000 33deg,
+      transparent 46deg,
+      transparent 360deg
+    ),
+    linear-gradient(#000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    conic-gradient(
+      from 157deg at 50% 0%,
+      transparent 0deg,
+      #000 13deg,
+      #000 33deg,
+      transparent 46deg,
+      transparent 360deg
+    ),
+    linear-gradient(#000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 96%);
+  mask-composite: intersect;
+}
+.beam-fill {
+  background: linear-gradient(180deg, rgba(237, 222, 190, 0.2), rgba(232, 163, 61, 0.07) 60%);
+}
+.beam-haze {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(237, 230, 214, 0.16), transparent 62%);
+  filter: blur(18px);
+  animation: haze-drift 26s ease-in-out infinite alternate;
+}
+.beam-haze.b {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+@keyframes haze-drift {
+  from {
+    transform: translate(-18%, 4%) scale(1);
+  }
+  to {
+    transform: translate(22%, 18%) scale(1.25);
+  }
+}
+.mote {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #f4ead2;
+  box-shadow: 0 0 6px rgba(244, 234, 210, 0.9);
+  animation: mote-float var(--dur, 18s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes mote-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx, 14px), var(--dy, -40px));
+    opacity: 0.25;
+  }
+}
+.flare {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(143, 163, 184, 0.15) 22%,
+    rgba(196, 214, 232, 0.85) 50%,
+    rgba(143, 163, 184, 0.15) 78%,
+    transparent
+  );
+}
+
+/* ------------------------------------------------------------- clapperboard */
+
+.clap-stripes {
+  background: repeating-linear-gradient(-55deg, var(--celluloid) 0 13px, #121214 13px 26px);
+}
+.clap-stripes-rev {
+  background: repeating-linear-gradient(55deg, var(--celluloid) 0 13px, #121214 13px 26px);
+}
+/* The open angle eases off on wide slates, so the stick rises about the same height everywhere. */
+.clap-stick {
+  --open: -7deg;
+  transform-origin: 10px 100%;
+  transform: rotate(var(--open));
+  animation: clap 520ms var(--ease-dolly) both;
+}
+.clap-stick.closed {
+  transform: rotate(0deg);
+  animation: none;
+}
+@keyframes clap {
+  0% {
+    transform: rotate(-16deg);
+  }
+  38% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(var(--open));
+  }
+}
+@container (min-width: 36rem) {
+  .clap-stick {
+    --open: -5deg;
+  }
+}
+@container (min-width: 46rem) {
+  .clap-stick {
+    --open: -3.5deg;
+  }
+}
+/* Chalk on a slate: a soft dusting, lit from above. */
+.chalkboard {
+  background-color: var(--ink-raised);
+  background-image:
+    var(--toplight), radial-gradient(rgba(237, 230, 214, 0.035) 1px, transparent 1.4px),
+    radial-gradient(rgba(237, 230, 214, 0.025) 1px, transparent 1.4px);
+  background-size:
+    100% 100%,
+    7px 7px,
+    11px 11px;
+  background-position:
+    0 0,
+    0 0,
+    3px 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-haze,
+  .mote,
+  .clap-stick {
+    animation: none !important;
+  }
+}
+
+/* Lobby entrance: each line rises out of the dark in turn. CSS, so it runs before hydration. */
+.rise {
+  animation: rise 1000ms var(--ease-dolly) var(--d, 0ms) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}

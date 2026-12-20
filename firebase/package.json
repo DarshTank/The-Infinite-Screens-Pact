@@ -1,0 +1,16 @@
+{
+  "name": "@pact/firebase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --config firebase.test.json --only database --project demo-pact \"vitest run\"",
+    "emulators": "firebase emulators:start --project demo-pact",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^15.40.0"
+  }
+}

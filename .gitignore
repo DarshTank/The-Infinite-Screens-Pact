@@ -1,0 +1,53 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+.env.*.local
+.vercel
+
+# Firebase
+firebase-debug.log
+database-debug.log
+ui-debug.log
+firebase/.allowed-emails
+firebase/database.rules.json
+.firebase/
+
+# Service-account keys: only for scripts/revoke-sessions.ts, never committed
+service-account*.json
+*-firebase-adminsdk-*.json
+scripts/.secrets/
+
+# Python agent
+agent/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+agent/build/out/
+agent/dist/
+agent/pact_agent/config.json
+
+# Test media
+test-media/
+*.mkv
+*.egg-info/
+.devlog.txt
+agent/build/config.json
+agent/build/pact.ico
+agent/build/Output/
+agent/build/ScreensPactAgent/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+
+# PyInstaller working files
+agent/build/_work/
+agent/build/pact-agent/
+agent/dist/

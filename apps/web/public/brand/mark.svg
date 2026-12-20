@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="The Infinite Screens Pact">
+  <!-- Original artwork: a reel, a screen, a strip of film and two seats. -->
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d0402f"/>
+      <stop offset="0.55" stop-color="#9c1f17"/>
+      <stop offset="1" stop-color="#4a0b08"/>
+    </linearGradient>
+    <mask id="crescent">
+      <circle cx="392" cy="176" r="32" fill="#fff"/>
+      <circle cx="406" cy="166" r="28" fill="#000"/>
+    </mask>
+    <path id="strip" d="M 34 372 Q 160 318 300 392"/>
+  </defs>
+
+  <!-- Stars -->
+  <g fill="#e8a33d">
+    <path d="M 270 34 L 277 56 L 299 63 L 277 70 L 270 92 L 263 70 L 241 63 L 263 56 Z"/>
+    <path d="M 478 210 L 483 225 L 498 230 L 483 235 L 478 250 L 473 235 L 458 230 L 473 225 Z"/>
+    <path d="M 52 196 L 56 208 L 68 212 L 56 216 L 52 228 L 48 216 L 36 212 L 48 208 Z"/>
+  </g>
+
+  <!-- Reel -->
+  <g>
+    <circle cx="186" cy="214" r="124" fill="#ede6d6"/>
+    <circle cx="186" cy="214" r="108" fill="none" stroke="#0a0a0b" stroke-width="5" opacity="0.18"/>
+    <g fill="#0a0a0b">
+      <circle cx="186" cy="214" r="16"/>
+      <circle cx="186" cy="142" r="31"/>
+      <circle cx="254.5" cy="191.8" r="31"/>
+      <circle cx="228.3" cy="272.2" r="31"/>
+      <circle cx="143.7" cy="272.2" r="31"/>
+      <circle cx="117.5" cy="191.8" r="31"/>
+    </g>
+  </g>
+
+  <!-- Film strip sweeping out from under the reel -->
+  <g fill="none">
+    <use href="#strip" stroke="#ede6d6" stroke-width="66" stroke-linecap="butt"/>
+    <use href="#strip" stroke="#0a0a0b" stroke-width="30" stroke-dasharray="30 9"/>
+    <use href="#strip" transform="translate(0 -25)" stroke="#0a0a0b" stroke-width="7" stroke-dasharray="7 8"/>
+    <use href="#strip" transform="translate(0 25)" stroke="#0a0a0b" stroke-width="7" stroke-dasharray="7 8"/>
+  </g>
+
+  <!-- Screen, angled away to the left -->
+  <path d="M 262 132 L 466 58 L 466 424 L 262 352 Z" fill="#ede6d6"/>
+  <path d="M 284 150 L 444 92 L 444 392 L 284 336 Z" fill="url(#screen)"/>
+  <!-- On screen: a moon over a horizon -->
+  <rect x="350" y="130" width="90" height="90" fill="#ede6d6" opacity="0.85" mask="url(#crescent)"/>
+  <path d="M 284 300 Q 340 282 380 296 T 444 288 L 444 392 L 284 336 Z" fill="#0a0a0b" opacity="0.28"/>
+
+  <!-- Two seats, two people, one film -->
+  <g>
+    <circle cx="324" cy="344" r="20" fill="#0a0a0b"/>
+    <path d="M 294 392 Q 296 366 324 364 Q 352 366 354 392 Z" fill="#0a0a0b"/>
+    <circle cx="400" cy="350" r="20" fill="#0a0a0b"/>
+    <path d="M 370 398 Q 372 372 400 370 Q 428 372 430 398 Z" fill="#0a0a0b"/>
+    <path d="M 286 384 Q 286 374 296 374 L 352 374 Q 362 374 362 384 L 362 452 L 286 452 Z" fill="#3a0c0a" stroke="#e8a33d" stroke-width="5"/>
+    <path d="M 362 390 Q 362 380 372 380 L 428 380 Q 438 380 438 390 L 438 456 L 362 456 Z" fill="#3a0c0a" stroke="#e8a33d" stroke-width="5"/>
+  </g>
+</svg>

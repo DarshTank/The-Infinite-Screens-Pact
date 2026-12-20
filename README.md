@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/logo.png" alt="The Infinite Screens Pact: A Lifetime of Cinema" width="360"></p>
+
 # The Infinite Screens Pact: A Lifetime of Cinema
 
 A private app that lets two friends watch the same movie in sync on their own laptops, in different places, with either of them in control. The full design is in [SPEC.md](SPEC.md).
@@ -67,19 +69,19 @@ $env:PACT_CONTROLLER_URL = "http://localhost:3000"
 
 ### The allowed accounts
 
-The rules allow exactly the pact's two Google accounts, plus an optional third account used only for testing. The addresses are **not committed**:
+The rules allow exactly the pact's two Google accounts, plus up to two spare accounts (a test account and a guest). The addresses are **not committed**:
 
 1. Put them in `firebase/.allowed-emails` (git-ignored), one per line.
 2. `pnpm rules:build` writes `firebase/database.rules.json` (also git-ignored) from `database.rules.template.json`.
 3. Deploy: `cd firebase && npx firebase login && npx firebase deploy --only database`.
 
-The controller recognises each account by the SHA-256 of its address (`apps/web/src/config/pact.ts`), so the addresses are not in the public JavaScript either. The test account stands in for whichever of the two is absent, so one person can rehearse with two Google accounts on two laptops.
+The controller recognises each account by the SHA-256 of its address (`apps/web/src/config/pact.ts`), so the addresses are not in the public JavaScript either. The spare accounts (a test account and a guest; up to two) stand in for whichever of the two is absent, so one person can rehearse with two Google accounts on two laptops.
 
 ## Deploy the controller (Vercel Hobby)
 
 1. Import the GitHub repo into Vercel and set the **root directory** to `apps/web`.
 2. Add every `NEXT_PUBLIC_FIREBASE_*` variable for Production and Preview. Set `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` to the app's **own** domain (for example `screens-pact.vercel.app`); `next.config.ts` rewrites `/__/auth/*` to Firebase, which keeps sign-in working in Chrome and in the installed PWA.
-3. Optionally set `NEXT_PUBLIC_AGENT_REPO` (default `DarshTank/infinite-screens-pact`).
+3. Optionally set `NEXT_PUBLIC_AGENT_REPO` (default `DarshTank/The-Infinite-Screens-Pact`).
 4. Add the Vercel domain to Firebase's authorised domains.
 
 Every push to `main` deploys to production.
@@ -153,6 +155,7 @@ Firebase console → Realtime Database → **Usage** shows storage, downloads an
 - **Retry** after a failed ack re-sends positional commands to both laptops, so they land together; a retried play continues from the room timeline without a second countdown. Track retries go only to the laptop that failed.
 - **Another VLC already open:** the agent asks before closing it (it runs its own VLC with `--no-one-instance`, so saying No still works; you would just hear two copies).
 - **Lighthouse** (simulated mobile, production build): accessibility 100, best practices 100, performance 84–88. SEO stays at 60 on purpose because the app sends `noindex`. Lighthouse 12 no longer has a PWA category; the e2e suite checks the manifest, icons and service worker instead.
+- **Logo**: original artwork (a reel, an angled screen, a strip of film and two seats) in `apps/web/public/brand/`. `node scripts/make-icons.mjs` renders it into the PWA icons, the favicon, the agent's tray/exe icons (`agent/pact_agent/assets/`) and `docs/brand/logo.png`.
 - **Command `target`** (optional uid): lets the Tracks sheet change one laptop without "Apply to both". Track commands run on arrival rather than at `executeAt`, so "English for both" (two commands) never supersedes itself.
 - **Nudge** carries both the absolute `positionMs` the laptops act on and `deltaMs` for the toast.
 - **Play lead time** is 3 s (the leader countdown); every other command uses 700 ms.
@@ -161,5 +164,3 @@ Firebase console → Realtime Database → **Usage** shows storage, downloads an
 - **Service worker**: a small hand-written `public/sw.js` (app shell only) instead of `@serwist/next`, which needs webpack while Next 16 builds with Turbopack.
 - **`--grade-break`** is `#D35A44`: the spec's `#B5432F` measured 3.6:1 on `--ink`, below 4.5:1. `test/contrast.test.ts` checks every pair.
 - **Toolchain**: TypeScript 6.0 (typescript-eslint and eslint-config-next support below 6.1), ESLint 9 (Next's React plugins don't support 10 yet), firebase-tools 15 (16 needs Java 25).
-#   T h e - I n f i n i t e - S c r e e n s - P a c t  
- 

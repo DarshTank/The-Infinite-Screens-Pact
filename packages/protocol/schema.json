@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infinite-screens-pact/protocol/schema.json",
+  "title": "The Infinite Screens Pact: Realtime Database messages under /pact",
+  "description": "Mirror of packages/protocol/src/schema.ts. Keep in step with the TypeScript types, the security rules and agent/pact_agent/protocol.py.",
+  "$defs": {
+    "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "ms": { "type": "number" },
+    "positionMs": { "type": "number", "minimum": 0 },
+
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "email", "joinedAt"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 2048 },
+        "email": { "type": "string", "maxLength": 320 },
+        "letterboxdUrl": {
+          "type": "string",
+          "pattern": "^https://letterboxd\\.com/",
+          "maxLength": 200
+        },
+        "joinedAt": { "$ref": "#/$defs/ms" }
+      }
+    },
+
+    "presenceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "platform", "connectedAt"],
+      "properties": {
+        "kind": { "enum": ["agent", "controller"] },
+        "platform": { "type": "string", "maxLength": 64 },
+        "connectedAt": { "$ref": "#/$defs/ms" },
+        "lastSeen": { "$ref": "#/$defs/ms" }
+      }
+    },
+
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "lang", "label"],
+      "properties": {
+        "id": { "type": "integer" },
+        "lang": { "type": "string", "maxLength": 32 },
+        "label": { "type": "string", "maxLength": 200 }
+      }
+    },
+
+    "agentFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sizeBytes", "durationMs"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "sizeBytes": { "type": "number", "minimum": 0 },
+        "fingerprint": { "type": "string", "maxLength": 200 },
+        "durationMs": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "agentTracks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectedAudio", "selectedSubtitle"],
+      "properties": {
+        "audio": { "type": "array", "items": { "$ref": "#/$defs/track" }, "maxItems": 64 },
+        "subtitles": { "type": "array", "items": { "$ref": "#/$defs/track" }, "maxItems": 64 },
+        "selectedAudio": { "type": "integer" },
+        "selectedSubtitle": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+
+    "agentInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "vlcRunning", "userOffsetMs"],
+      "properties": {
+        "version": { "type": "string", "maxLength": 32 },
+        "vlcRunning": { "type": "boolean" },
+        "file": { "oneOf": [{ "$ref": "#/$defs/agentFile" }, { "type": "null" }] },
+        "tracks": { "oneOf": [{ "$ref": "#/$defs/agentTracks" }, { "type": "null" }] },
+        "userOffsetMs": { "type": "number", "minimum": -60000, "maximum": 60000 }
+      }
+    },
+
+    "playbackState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["positionMs", "playing", "rate", "reportedAt"],
+      "properties": {
+        "positionMs": { "$ref": "#/$defs/positionMs" },
+        "playing": { "type": "boolean" },
+        "rate": { "type": "number", "minimum": 0.25, "maximum": 4 },
+        "reportedAt": { "$ref": "#/$defs/ms" }
+      }
+    },
+
+    "commandType": {
+      "enum": ["play", "pause", "seek", "nudge", "set_audio", "set_subtitle", "set_rate"]
+    },
+
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "executeAt", "issuedBy", "issuedFrom", "issuedAt"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "$ref": "#/$defs/commandType" },
+        "positionMs": { "$ref": "#/$defs/positionMs" },
+        "deltaMs": { "type": "number", "minimum": -600000, "maximum": 600000 },
+        "trackId": { "oneOf": [{ "type": "integer", "minimum": -1 }, { "const": "english" }] },
+        "rate": { "type": "number", "minimum": 0.25, "maximum": 4 },
+        "target": { "$ref": "#/$defs/uid" },
+        "executeAt": { "$ref": "#/$defs/ms" },
+        "issuedBy": { "$ref": "#/$defs/uid" },
+        "issuedFrom": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "issuedAt": { "$ref": "#/$defs/ms" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["play", "pause", "seek"] } } },
+          "then": { "required": ["positionMs"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "nudge" } } },
+          "then": { "required": ["positionMs", "deltaMs"] }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["set_audio", "set_subtitle"] } } },
+          "then": { "required": ["trackId"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "set_rate" } } },
+          "then": { "required": ["rate"] }
+        }
+      ]
+    },
+
+    "ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commandId", "status", "at"],
+      "properties": {
+        "commandId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "enum": ["done", "failed"] },
+        "error": { "type": "string", "maxLength": 300 },
+        "at": { "$ref": "#/$defs/ms" }
+      }
+    },
+
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["autoCorrect", "driftToleranceMs", "heartbeatMs"],
+      "properties": {
+        "autoCorrect": { "type": "boolean" },
+        "driftToleranceMs": { "type": "number", "minimum": 100, "maximum": 1000 },
+        "heartbeatMs": { "type": "number", "minimum": 1000, "maximum": 5000 }
+      }
+    },
+
+    "clock": { "$ref": "#/$defs/ms" }
+  },
+
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "members": { "type": "object", "additionalProperties": { "$ref": "#/$defs/member" } },
+    "presence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/presenceEntry" }
+      }
+    },
+    "agents": { "type": "object", "additionalProperties": { "$ref": "#/$defs/agentInfo" } },
+    "state": { "type": "object", "additionalProperties": { "$ref": "#/$defs/playbackState" } },
+    "command": { "oneOf": [{ "$ref": "#/$defs/command" }, { "type": "null" }] },
+    "acks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ack" } },
+    "settings": { "oneOf": [{ "$ref": "#/$defs/settings" }, { "type": "null" }] },
+    "clock": { "type": "object", "additionalProperties": { "$ref": "#/$defs/clock" } }
+  }
+}

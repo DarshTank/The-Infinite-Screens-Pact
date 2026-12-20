@@ -1,0 +1,45 @@
+[project]
+name = "pact-agent"
+version = "0.1.0"
+description = "Desktop agent for The Infinite Screens Pact: drives the local VLC in sync."
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28",
+  "httpx-sse>=0.4",
+  "pystray>=0.19",
+  "Pillow>=11",
+  "keyring>=25",
+  "platformdirs>=4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8", "jsonschema>=4.23"]
+
+[project.scripts]
+pact-agent = "pact_agent.main:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pact_agent"]
+
+[tool.setuptools.package-data]
+pact_agent = ["assets/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests unpack fixtures they do not always use, and use small lambdas.
+"tests/*" = ["RUF059", "E731", "E501"]

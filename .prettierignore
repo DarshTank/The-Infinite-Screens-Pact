@@ -1,0 +1,7 @@
+node_modules
+.next
+pnpm-lock.yaml
+agent
+firebase/database.rules.json
+*.md
+.github/modernize

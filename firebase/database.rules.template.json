@@ -1,0 +1,160 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "pact": {
+      ".read": "__MEMBER__",
+      "members": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name', 'email', 'joinedAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "photoURL": { ".validate": "newData.isString() && newData.val().length <= 2048" },
+          "email": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
+          "letterboxdUrl": {
+            ".validate": "newData.isString() && newData.val().beginsWith('https://letterboxd.com/') && newData.val().length <= 200"
+          },
+          "joinedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "presence": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          "$deviceId": {
+            ".validate": "$deviceId.length <= 64 && newData.hasChildren(['kind', 'platform', 'connectedAt'])",
+            "kind": { ".validate": "newData.val() === 'agent' || newData.val() === 'controller'" },
+            "platform": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "connectedAt": { ".validate": "newData.isNumber()" },
+            "lastSeen": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "agents": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['version', 'vlcRunning', 'userOffsetMs'])",
+          "version": { ".validate": "newData.isString() && newData.val().length <= 32" },
+          "vlcRunning": { ".validate": "newData.isBoolean()" },
+          "userOffsetMs": {
+            ".validate": "newData.isNumber() && newData.val() >= -60000 && newData.val() <= 60000"
+          },
+          "file": {
+            ".validate": "newData.hasChildren(['name', 'sizeBytes', 'durationMs'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 512"
+            },
+            "sizeBytes": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "fingerprint": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "durationMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "$other": { ".validate": false }
+          },
+          "tracks": {
+            ".validate": "newData.hasChildren(['selectedAudio', 'selectedSubtitle'])",
+            "selectedAudio": { ".validate": "newData.isNumber()" },
+            "selectedSubtitle": { ".validate": "newData.isNumber()" },
+            "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "audio": {
+              "$i": {
+                ".validate": "newData.hasChildren(['id', 'lang', 'label'])",
+                "id": { ".validate": "newData.isNumber()" },
+                "lang": { ".validate": "newData.isString() && newData.val().length <= 32" },
+                "label": { ".validate": "newData.isString() && newData.val().length <= 200" },
+                "$other": { ".validate": false }
+              }
+            },
+            "subtitles": {
+              "$i": {
+                ".validate": "newData.hasChildren(['id', 'lang', 'label'])",
+                "id": { ".validate": "newData.isNumber()" },
+                "lang": { ".validate": "newData.isString() && newData.val().length <= 32" },
+                "label": { ".validate": "newData.isString() && newData.val().length <= 200" },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "state": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['positionMs', 'playing', 'rate', 'reportedAt'])",
+          "positionMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "playing": { ".validate": "newData.isBoolean()" },
+          "rate": {
+            ".validate": "newData.isNumber() && newData.val() >= 0.25 && newData.val() <= 4"
+          },
+          "reportedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "command": {
+        ".write": "__MEMBER__",
+        ".validate": "newData.hasChildren(['id', 'type', 'executeAt', 'issuedBy', 'issuedFrom', 'issuedAt']) && ((newData.child('type').val() === 'play' || newData.child('type').val() === 'pause' || newData.child('type').val() === 'seek') ? newData.hasChild('positionMs') : newData.child('type').val() === 'nudge' ? newData.hasChildren(['positionMs', 'deltaMs']) : (newData.child('type').val() === 'set_audio' || newData.child('type').val() === 'set_subtitle') ? newData.hasChild('trackId') : newData.child('type').val() === 'set_rate' ? newData.hasChild('rate') : false)",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+        },
+        "type": { ".validate": "newData.isString()" },
+        "positionMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "deltaMs": {
+          ".validate": "newData.isNumber() && newData.val() >= -600000 && newData.val() <= 600000"
+        },
+        "trackId": {
+          ".validate": "(newData.isNumber() && newData.val() >= -1) || newData.val() === 'english'"
+        },
+        "rate": {
+          ".validate": "newData.isNumber() && newData.val() >= 0.25 && newData.val() <= 4"
+        },
+        "target": {
+          ".validate": "newData.isString() && root.child('pact/members').hasChild(newData.val())"
+        },
+        "executeAt": {
+          ".validate": "newData.isNumber() && newData.val() >= now && newData.val() <= now + 10000"
+        },
+        "issuedBy": { ".validate": "newData.val() === auth.uid" },
+        "issuedFrom": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+        },
+        "issuedAt": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      },
+      "acks": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['commandId', 'status', 'at'])",
+          "commandId": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
+          },
+          "status": { ".validate": "newData.val() === 'done' || newData.val() === 'failed'" },
+          "error": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "settings": {
+        ".write": "__MEMBER__",
+        ".validate": "newData.hasChildren(['autoCorrect', 'driftToleranceMs', 'heartbeatMs'])",
+        "autoCorrect": { ".validate": "newData.isBoolean()" },
+        "driftToleranceMs": {
+          ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 1000"
+        },
+        "heartbeatMs": {
+          ".validate": "newData.isNumber() && newData.val() >= 1000 && newData.val() <= 5000"
+        },
+        "$other": { ".validate": false }
+      },
+      "clock": {
+        "$uid": {
+          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "$other": { ".validate": false }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="The Infinite Screens Pact">
+  <!-- The mark simplified for 16–48 px: reel and screen only. -->
+  <circle cx="23" cy="30" r="18" fill="#ede6d6"/>
+  <g fill="#0a0a0b">
+    <circle cx="23" cy="20" r="4.6"/>
+    <circle cx="32.5" cy="27" r="4.6"/>
+    <circle cx="29" cy="38.5" r="4.6"/>
+    <circle cx="17" cy="38.5" r="4.6"/>
+    <circle cx="13.5" cy="27" r="4.6"/>
+  </g>
+  <path d="M 33 17 L 60 7 L 60 57 L 33 47 Z" fill="#ede6d6"/>
+  <path d="M 37 20.5 L 56.5 13.5 L 56.5 50.5 L 37 43.5 Z" fill="#b02a1f"/>
+</svg>

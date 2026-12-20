@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+  - firebase
+
+# Which dependencies may run install scripts.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  protobufjs: true
+  "@firebase/util": false
+  re2: false
