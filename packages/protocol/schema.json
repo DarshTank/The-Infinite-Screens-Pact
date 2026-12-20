@@ -25,6 +25,17 @@
       }
     },
 
+    "guestEntry": {
+      "description": "An entry of the owner's guest list at /allow/<email with dots as commas> (outside /pact).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "addedAt"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "addedAt": { "$ref": "#/$defs/ms" }
+      }
+    },
+
     "presenceEntry": {
       "type": "object",
       "additionalProperties": false,

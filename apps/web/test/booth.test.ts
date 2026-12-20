@@ -1,6 +1,6 @@
 import type { AgentInfo, Command, PactRoom } from "@pact/protocol";
 import { describe, expect, it } from "vitest";
-import { personById, type Person } from "@/config/pact";
+import { guestPerson, personById, type Person } from "@/config/pact";
 import {
   agentOnline,
   chooseSeats,
@@ -17,7 +17,7 @@ import { ackTiming, commandAction, describeCommand, failureMessage } from "@/lib
 const NOW = 1_000_000_000;
 const darsh = personById("darsh")!;
 const hitarth = personById("hitarth")!;
-const tester = personById("darsh-test")!;
+const tester = guestPerson("Darsh (test)");
 
 const film = (over: Partial<NonNullable<AgentInfo["file"]>> = {}) => ({
   name: "movie.mkv",
@@ -76,22 +76,17 @@ describe("chooseSeats", () => {
     expect(seats.map((s) => s.person.id)).toEqual(["darsh", "hitarth"]);
   });
 
-  it("lets the test account fill an absent seat", () => {
+  it("lets a guest fill an absent seat", () => {
     const seats = chooseSeats(room(["u1", "u3"]), people, NOW);
-    expect(seats.map((s) => s.person.id)).toEqual(["darsh", "darsh-test"]);
+    expect(seats.map((s) => s.person.id)).toEqual(["darsh", "guest"]);
+    expect(seats[1]?.person.shortName).toBe("Darsh");
   });
 
-  it("seats the guest account only when a seat is free", () => {
-    const guest = personById("guest")!;
-    const withGuest = { ...people, u4: guest };
-    expect(chooseSeats(room(["u1", "u2", "u4"]), withGuest, NOW).map((s) => s.person.id)).toEqual([
-      "darsh",
-      "hitarth",
-    ]);
-    expect(chooseSeats(room(["u1", "u4"]), withGuest, NOW).map((s) => s.person.id)).toEqual([
-      "darsh",
-      "guest",
-    ]);
+  it("keeps a guest out while both members are present", () => {
+    const withTwoGuests = { ...people, u4: guestPerson("Sam Rao") };
+    expect(
+      chooseSeats(room(["u1", "u2", "u3", "u4"]), withTwoGuests, NOW).map((s) => s.person.id),
+    ).toEqual(["darsh", "hitarth"]);
   });
 
   it("never seats more than two", () => {

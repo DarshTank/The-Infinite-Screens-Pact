@@ -69,13 +69,15 @@ $env:PACT_CONTROLLER_URL = "http://localhost:3000"
 
 ### The allowed accounts
 
-The rules allow exactly the pact's two Google accounts, plus up to two spare accounts (a test account and a guest). The addresses are **not committed**:
+There are two kinds of account:
 
-1. Put them in `firebase/.allowed-emails` (git-ignored), one per line.
-2. `pnpm rules:build` writes `firebase/database.rules.json` (also git-ignored) from `database.rules.template.json`.
-3. Deploy: `cd firebase && npx firebase login && npx firebase deploy --only database`.
+- **The two members**, Darsh (the owner) and Hitarth. Their addresses are baked into the rules and are **not committed**:
+  1. Put them in `firebase/.allowed-emails` (git-ignored), one per line, **owner first**.
+  2. `pnpm rules:build` writes `firebase/database.rules.json` (also git-ignored) from `database.rules.template.json`.
+  3. Deploy: `cd firebase && npx firebase login && npx firebase deploy --only database`.
+- **Guests**, managed by the owner in the app: **Settings → Guest list** (only the owner sees it). Add a Google address and the name to show in the booth, or remove one; it takes effect at once, with no rebuild or deploy. The list lives at `/allow/<email with dots as commas>` in the database. The rules let only the owner read or change it, and a guest read just their own entry. Removing a guest also clears what they left in the room.
 
-The controller recognises each account by the SHA-256 of its address (`apps/web/src/config/pact.ts`), so the addresses are not in the public JavaScript either. The spare accounts (a test account and a guest; up to two) stand in for whichever of the two is absent, so one person can rehearse with two Google accounts on two laptops.
+The controller recognises the two members by the SHA-256 of their address (`apps/web/src/config/pact.ts`), so those addresses are not in the public JavaScript either; anyone else gets in only through the guest list. A guest takes a seat when Darsh's or Hitarth's is empty, so one person can also rehearse with a second Google account added as a guest.
 
 ## Deploy the controller (Vercel Hobby)
 

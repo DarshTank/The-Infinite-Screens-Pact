@@ -48,11 +48,12 @@ export function listenConnected(db: Database, cb: (connected: boolean) => void) 
 }
 
 /** First sign-in writes members/{uid}; later sign-ins refresh name and photo. */
-export async function ensureMember(db: Database, user: User, letterboxdUrl: string) {
+/** Registers this account in /pact/members. A guest registers under the name the owner gave. */
+export async function ensureMember(db: Database, user: User, letterboxdUrl: string, name?: string) {
   const r = ref(db, `${PATHS.members}/${user.uid}`);
   const existing = (await get(r)).val() as Member | null;
   const member: Record<string, unknown> = {
-    name: (user.displayName ?? "Member").slice(0, 80),
+    name: (name ?? user.displayName ?? "Member").slice(0, 80),
     email: user.email,
     joinedAt: existing?.joinedAt ?? serverTimestamp(),
   };

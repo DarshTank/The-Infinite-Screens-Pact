@@ -26,6 +26,29 @@ export const PATHS = {
 
 export type Uid = string;
 
+/**
+ * The guest list, a sibling of /pact. Only the owner reads or writes it (from
+ * Settings); a guest may read just their own entry, which is how the app knows
+ * them. The agent never touches it. Keys come from emailKey().
+ */
+export const ALLOW_ROOT = "allow" as const;
+
+export interface GuestEntry {
+  /** Shown in the booth, 1 to 40 characters. */
+  name: string;
+  addedAt: number;
+}
+
+/** Firebase keys cannot hold dots: lower-case the address and write dots as commas. */
+export function emailKey(email: string): string {
+  return email.trim().toLowerCase().replaceAll(".", ",");
+}
+
+/** The address an /allow key stands for. */
+export function emailFromKey(key: string): string {
+  return key.replaceAll(",", ".");
+}
+
 export interface Member {
   name: string;
   photoURL?: string;

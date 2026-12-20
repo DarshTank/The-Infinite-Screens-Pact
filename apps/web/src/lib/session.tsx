@@ -13,9 +13,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { personForEmail, type Person } from "@/config/pact";
+import { guestPerson, personForEmail, type Person } from "@/config/pact";
 import { deviceId, platformLabel } from "./device";
 import { firebase, googleProvider, missingFirebaseConfig } from "./firebase";
+import { lookupGuest } from "./guests";
 import {
   ensureMember,
   listenConnected,
@@ -31,7 +32,7 @@ interface SessionValue {
   user: User | null;
   me: Person | null;
   room: PactRoom;
-  /** Members of the pact keyed by uid (matched by email hash). */
+  /** Everyone in the room keyed by uid: the two members by email hash, anyone else as a guest. */
   peopleByUid: Record<string, Person>;
   settings: Settings;
   /** Firebase server time estimate: Date.now() + .info/serverTimeOffset. */
@@ -81,7 +82,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     (async () => {
       const entries = await Promise.all(
         Object.entries(members ?? {}).map(
-          async ([uid, m]) => [uid, await personForEmail(m.email)] as const,
+          // The rules only let members and listed guests register, so anyone
+          // who is not one of the two is a guest, under the name they joined with.
+          async ([uid, m]) =>
+            [uid, (await personForEmail(m.email)) ?? guestPerson(m.name)] as const,
         ),
       );
       if (cancelled) return;
@@ -105,7 +109,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setStatus((s) => (s === "private" ? "private" : "signed-out"));
         return;
       }
-      const person = u.emailVerified ? await personForEmail(u.email) : null;
+      const person = u.emailVerified
+        ? ((await personForEmail(u.email)) ?? (await lookupGuest(firebase().db, u.email)))
+        : null;
       if (!person) {
         // Not one of the pact: never show room data; sign it out.
         setMe(null);
@@ -123,7 +129,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status !== "member" || !user || !me || !devId) return;
     const { db } = firebase();
-    ensureMember(db, user, me.letterboxd.url).catch((e: Error) => setError(e.message));
+    ensureMember(db, user, me.letterboxd.url, me.guest ? me.name : undefined).catch((e: Error) =>
+      setError(e.message),
+    );
     const stops = [
       registerControllerPresence(db, user.uid, devId, platformLabel()),
       listenRoom(

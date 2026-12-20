@@ -18,7 +18,6 @@ import { ProjectorBeam } from "@/components/cinema/ProjectorBeam";
 import { LeaderCountdown } from "@/components/cinema/LeaderCountdown";
 import { Letterbox } from "@/components/cinema/Letterbox";
 import { MemberGate } from "@/components/shell/MemberGate";
-import { personById } from "@/config/pact";
 import { failureMessage } from "@/lib/describe";
 import { useWakeLock } from "@/lib/wakeLock";
 
@@ -69,7 +68,7 @@ function Booth() {
 
   const cmd = feed.command;
   const pausedFor = cmd?.type === "pause" && !b.playing ? b.now - cmd.executeAt : 0;
-  const pausedBy = cmd ? (personById(b.peopleByUid[cmd.issuedBy]?.id)?.shortName ?? null) : null;
+  const pausedBy = cmd ? (b.peopleByUid[cmd.issuedBy]?.shortName ?? null) : null;
   const atEnd =
     b.durationMs !== null &&
     b.roomMs !== null &&

@@ -24,7 +24,7 @@ export interface Seat {
   ack: Ack | null;
 }
 
-const ORDER: PersonId[] = ["darsh", "hitarth", "darsh-test", "guest"];
+const ORDER: PersonId[] = ["darsh", "hitarth", "guest"];
 
 export function agentOnline(room: PactRoom, uid: string, serverNow: number): boolean {
   const devices = room.presence?.[uid];

@@ -2,11 +2,24 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "allow": {
+      ".read": "__OWNER__",
+      "$emailKey": {
+        ".read": "__OWNER__ || (auth != null && auth.token.email_verified === true && __EMAIL_KEY__ === $emailKey)",
+        ".write": "__OWNER__",
+        ".validate": "$emailKey.length <= 254 && $emailKey.contains('@') && $emailKey === $emailKey.toLowerCase() && newData.hasChildren(['name', 'addedAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "addedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
     "pact": {
       ".read": "__MEMBER__",
       "members": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           ".validate": "newData.hasChildren(['name', 'email', 'joinedAt'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
@@ -22,7 +35,7 @@
       },
       "presence": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           "$deviceId": {
             ".validate": "$deviceId.length <= 64 && newData.hasChildren(['kind', 'platform', 'connectedAt'])",
             "kind": { ".validate": "newData.val() === 'agent' || newData.val() === 'controller'" },
@@ -35,7 +48,7 @@
       },
       "agents": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           ".validate": "newData.hasChildren(['version', 'vlcRunning', 'userOffsetMs'])",
           "version": { ".validate": "newData.isString() && newData.val().length <= 32" },
           "vlcRunning": { ".validate": "newData.isBoolean()" },
@@ -82,7 +95,7 @@
       },
       "state": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           ".validate": "newData.hasChildren(['positionMs', 'playing', 'rate', 'reportedAt'])",
           "positionMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
           "playing": { ".validate": "newData.isBoolean()" },
@@ -125,7 +138,7 @@
       },
       "acks": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           ".validate": "newData.hasChildren(['commandId', 'status', 'at'])",
           "commandId": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64"
@@ -150,7 +163,7 @@
       },
       "clock": {
         "$uid": {
-          ".write": "__MEMBER__ && auth.uid === $uid",
+          ".write": "(__MEMBER__ && auth.uid === $uid) || (__OWNER__ && !newData.exists())",
           ".validate": "newData.isNumber()"
         }
       },

@@ -2,12 +2,13 @@
  * The pact: who it is between. The UI reads every personal detail from here.
  * Never fetch or scrape Letterboxd; these values are typed in by hand.
  *
- * Accounts are matched by the SHA-256 of the lower-cased Google email, so the
- * addresses themselves are not in the repo or the public bundle. The real
- * allowlist is enforced by the security rules (firebase/.allowed-emails).
+ * The two members are matched by the SHA-256 of the lower-cased Google email,
+ * so their addresses are not in the repo or the public bundle. Guests are not
+ * listed here at all: the owner adds them in Settings (the /allow list), and
+ * the security rules enforce both (firebase/.allowed-emails, /allow).
  */
 
-export type PersonId = "darsh" | "hitarth" | "darsh-test" | "guest";
+export type PersonId = "darsh" | "hitarth" | "guest";
 
 export interface Film {
   title: string;
@@ -22,8 +23,8 @@ export interface Person {
   letterboxd: { handle: string; url: string };
   favourites: Film[];
   emailSha256: string;
-  /** A spare account used only for testing; it stands in for the other seat. */
-  testOnly?: boolean;
+  /** A guest from the owner's list: takes a seat only when a member's is empty. */
+  guest?: boolean;
 }
 
 export const APP_NAME = "The Infinite Screens Pact";
@@ -37,7 +38,7 @@ const DARSH_FAVOURITES: Film[] = [
   { title: "Ford v Ferrari", year: 2019 },
 ];
 
-export const PEOPLE: Record<PersonId, Person> = {
+export const PEOPLE: Record<"darsh" | "hitarth", Person> = {
   darsh: {
     id: "darsh",
     name: "Darsh",
@@ -59,28 +60,10 @@ export const PEOPLE: Record<PersonId, Person> = {
     ],
     emailSha256: "698564b375b37891761f88fd8a31e6fda533b5626b809bff42623037d33c0ccf",
   },
-  "darsh-test": {
-    id: "darsh-test",
-    name: "Darsh (test)",
-    shortName: "Test",
-    letterboxd: { handle: "Darsh05", url: "https://letterboxd.com/Darsh05/" },
-    favourites: DARSH_FAVOURITES,
-    emailSha256: "c8ff320675f9dc49f16b122dae41510db827e6fabc560a5dfbb3d0e577038b9e",
-    testOnly: true,
-  },
-  guest: {
-    id: "guest",
-    name: "Guest",
-    shortName: "Guest",
-    letterboxd: { handle: "", url: "" },
-    favourites: [],
-    emailSha256: "e6e66e26a07b40d902314cb3592282081122eccc0cdfdbc72eb9bd4b35fe6273",
-    testOnly: true,
-  },
 };
 
 /** The two seats of the pact, in display order. */
-export const PACT_PAIR: readonly [PersonId, PersonId] = ["darsh", "hitarth"];
+export const PACT_PAIR = ["darsh", "hitarth"] as const;
 
 /** Films both of them hold among their four favourites. */
 export const SHARED_FAVOURITES: Film[] = PEOPLE.darsh.favourites.filter((f) =>
@@ -95,7 +78,28 @@ export async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Which person a Google account belongs to, or null for anyone else. */
+/** The pact's owner, who alone manages the guest list. */
+export const OWNER_ID: PersonId = "darsh";
+
+export function isOwner(p: Person | null | undefined): boolean {
+  return p?.id === OWNER_ID;
+}
+
+/** A guest, named by the owner when they were added. */
+export function guestPerson(name: string): Person {
+  const clean = name.trim().slice(0, 40) || "Guest";
+  return {
+    id: "guest",
+    name: clean,
+    shortName: clean.split(/\s+/)[0] ?? clean,
+    letterboxd: { handle: "", url: "" },
+    favourites: [],
+    emailSha256: "",
+    guest: true,
+  };
+}
+
+/** Which member a Google account belongs to, or null (guests are looked up in /allow). */
 export async function personForEmail(email: string | null | undefined): Promise<Person | null> {
   if (!email) return null;
   const hash = await sha256Hex(email.trim().toLowerCase());
@@ -103,10 +107,10 @@ export async function personForEmail(email: string | null | undefined): Promise<
 }
 
 export function personById(id: string | null | undefined): Person | null {
-  return id && id in PEOPLE ? PEOPLE[id as PersonId] : null;
+  return id && id in PEOPLE ? PEOPLE[id as keyof typeof PEOPLE] : null;
 }
 
-/** The other seat's name, for "Awaiting Hitarth". The test account waits for Darsh. */
+/** The other seat's name, for "Awaiting Hitarth". A guest sits in for Darsh and waits for Hitarth. */
 export function counterpartName(me: Person | null): string {
   if (!me) return "your partner";
   return me.id === "hitarth" ? PEOPLE.darsh.shortName : PEOPLE.hitarth.shortName;

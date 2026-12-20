@@ -9,7 +9,6 @@ import {
 } from "@pact/protocol";
 import { useCallback, useEffect, useState } from "react";
 import type { ToastData } from "@/components/cinema/FreezeFrameToast";
-import { personById } from "@/config/pact";
 import { buzz } from "@/lib/device";
 import { commandPosition, commandVerb, describeCommand } from "@/lib/describe";
 import { firebase } from "@/lib/firebase";
@@ -125,7 +124,7 @@ export function useCommandFeed(b: BoothModel) {
     firstPlayMs: null,
   });
   const cmd = b.room.command as Command | null | undefined;
-  const nameOf = (uid: string) => personById(b.peopleByUid[uid]?.id)?.shortName ?? "Someone";
+  const nameOf = (uid: string) => b.peopleByUid[uid]?.shortName ?? "Someone";
 
   if (cmd && cmd.id !== feed.seenId) {
     const first = feed.seenId === null;

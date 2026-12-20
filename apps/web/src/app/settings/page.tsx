@@ -10,7 +10,9 @@ import { Download, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { PageFrame } from "@/components/pages/PageFrame";
+import { GuestList } from "@/components/settings/GuestList";
 import { MemberGate } from "@/components/shell/MemberGate";
+import { isOwner } from "@/config/pact";
 import { releasesUrl } from "@/lib/agentRelease";
 import { firebase } from "@/lib/firebase";
 import { saveSettings, saveUserOffset } from "@/lib/room";
@@ -27,7 +29,7 @@ export default function SettingsPage() {
 }
 
 function SettingsScreen() {
-  const { settings, room, user, signOutNow } = useSession();
+  const { settings, room, user, me, signOutNow } = useSession();
   const [error, setError] = useState<string | null>(null);
   // Client-only: this screen mounts after MemberGate, never during server rendering.
   const [local, setLocal] = useState(() => ({
@@ -164,6 +166,8 @@ function SettingsScreen() {
           />
         </Row>
       </Group>
+
+      {isOwner(me) ? <GuestList /> : null}
 
       <Group title="Projector agent">
         <div className="flex flex-wrap gap-3">

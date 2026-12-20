@@ -11,6 +11,10 @@ import { buildRules } from "../scripts/build-rules.mjs";
 const A = { uid: "uidA", email: "member-a@example.com" };
 const B = { uid: "uidB", email: "member-b@example.com" };
 const OUTSIDER = { uid: "uidX", email: "outsider@example.com" };
+/** A guest the owner (A) lets in; /allow keys write dots as commas. */
+const GUEST = { uid: "uidG", email: "Guest.One@example.com" };
+const GUEST_KEY = "guest,one@example,com";
+const guestEntry = { name: "Guest One", addedAt: 1 };
 const TS = { ".sv": "timestamp" };
 
 let env: RulesTestEnvironment;
@@ -263,5 +267,80 @@ describe("settings", () => {
     await assertFails(db(as(A)).ref("pact/settings/heartbeatMs").set(10_000));
     await assertFails(db(as(A)).ref("pact/settings/autoCorrect").set("yes"));
     await assertFails(db(as(A)).ref("pact/settings/theme").set("light"));
+  });
+});
+
+describe("guest list", () => {
+  const allow = (ctx: RulesTestContext, key = GUEST_KEY) => db(ctx).ref(`allow/${key}`);
+
+  it("only the owner can read the list or add and remove guests", async () => {
+    await assertSucceeds(db(as(A)).ref("allow").get());
+    await assertFails(db(as(B)).ref("allow").get());
+    await assertFails(db(as(OUTSIDER)).ref("allow").get());
+
+    await assertFails(allow(as(B)).set({ ...guestEntry, addedAt: TS }));
+    await assertFails(allow(as(OUTSIDER)).set({ ...guestEntry, addedAt: TS }));
+    await assertSucceeds(allow(as(A)).set({ ...guestEntry, addedAt: TS }));
+    await assertFails(allow(as(B)).remove());
+    await assertSucceeds(allow(as(A)).remove());
+  });
+
+  it("checks the shape of each entry", async () => {
+    await assertFails(allow(as(A)).set({ name: "", addedAt: 1 }));
+    await assertFails(allow(as(A)).set({ name: "x".repeat(41), addedAt: 1 }));
+    await assertFails(allow(as(A)).set({ name: "G" }));
+    await assertFails(allow(as(A)).set({ ...guestEntry, role: "owner" }));
+    await assertFails(allow(as(A), "no-at-sign").set(guestEntry));
+    await assertFails(allow(as(A), "Upper@example,com").set(guestEntry));
+  });
+
+  it("a listed guest is a member until removed", async () => {
+    await assertFails(db(as(GUEST)).ref("pact").get());
+    await assertSucceeds(allow(as(A)).set(guestEntry));
+
+    await assertSucceeds(db(as(GUEST)).ref("pact").get());
+    await assertSucceeds(
+      db(as(GUEST))
+        .ref("pact/members/uidG")
+        .set({ name: "Guest One", email: GUEST.email, joinedAt: TS }),
+    );
+    await assertSucceeds(db(as(GUEST)).ref("pact/state/uidG").set(state));
+    await assertFails(db(as(GUEST)).ref("pact/state/uidA").set(state));
+    await assertFails(db(as(GUEST, false)).ref("pact").get());
+
+    await assertSucceeds(allow(as(A)).remove());
+    await assertFails(db(as(GUEST)).ref("pact").get());
+    await assertFails(db(as(GUEST)).ref("pact/state/uidG").set(state));
+  });
+
+  it("a guest can read their own entry but nobody else's, and cannot change it", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .database()
+        .ref("allow")
+        .set({ [GUEST_KEY]: guestEntry, "x@example,com": guestEntry });
+    });
+    await assertSucceeds(allow(as(GUEST)).get());
+    await assertFails(allow(as(GUEST), "x@example,com").get());
+    await assertFails(db(as(GUEST)).ref("allow").get());
+    await assertFails(allow(as(GUEST)).set({ name: "Renamed", addedAt: 2 }));
+    await assertFails(allow(as(GUEST), "x@example,com").remove());
+  });
+
+  it("the owner can clear a removed guest's leftovers, nothing more", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .database()
+        .ref("pact/members/uidG")
+        .set({ name: "G", email: GUEST.email, joinedAt: 1 });
+      await ctx.database().ref("pact/state/uidG").set(state);
+    });
+    await assertSucceeds(
+      db(as(A))
+        .ref("pact")
+        .update({ "members/uidG": null, "state/uidG": null, "presence/uidG": null }),
+    );
+    await assertFails(db(as(A)).ref("pact/state/uidB").set(state));
+    await assertFails(db(as(B)).ref("pact/members/uidA").remove());
   });
 });
