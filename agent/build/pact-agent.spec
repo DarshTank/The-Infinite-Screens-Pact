@@ -3,7 +3,7 @@
 # Build (from agent/):
 #   python -m pact_agent.icon build/pact.ico
 #   python -m PyInstaller build/pact-agent.spec --noconfirm
-# Output: agent/dist/ScreensPactAgent.exe
+# Output: agent/dist/TISP.exe
 #
 # build/config.json (public Firebase web config + controller URL) is written by
 # .github/workflows/agent-release.yml. Without it the exe reads PACT_* env vars.
@@ -55,7 +55,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="ScreensPactAgent",
+    name="TISP",
     debug=False,
     strip=False,
     upx=False,

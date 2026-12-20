@@ -2,8 +2,8 @@
 export const AGENT_REPO =
   process.env.NEXT_PUBLIC_AGENT_REPO || "DarshTank/The-Infinite-Screens-Pact";
 export const AGENT_ASSETS = {
-  installer: "ScreensPactSetup.exe",
-  portable: "ScreensPactAgent.exe",
+  installer: "TISP-Setup.exe",
+  portable: "TISP.exe",
   checksums: "SHA256SUMS.txt",
 } as const;
 export type AgentFlavor = keyof typeof AGENT_ASSETS;

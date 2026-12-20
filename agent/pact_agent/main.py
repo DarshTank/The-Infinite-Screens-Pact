@@ -110,7 +110,7 @@ class Agent:
             return
         close = await asyncio.to_thread(
             ask_yes_no,
-            "Screens Pact",
+            "The Infinite Screens Pact",
             "Another VLC window is open. Close it so only the synced copy plays?\n\n"
             "Choose No to keep it open; the movie will still sync.",
         )

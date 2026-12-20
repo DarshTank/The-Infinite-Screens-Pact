@@ -51,10 +51,10 @@ test("the private notice explains and links back", async ({ page }) => {
 
 test("the agent download redirects to GitHub Releases", async ({ request }) => {
   for (const [query, asset] of [
-    ["", "ScreensPactSetup.exe"],
-    ["?flavor=portable", "ScreensPactAgent.exe"],
+    ["", "TISP-Setup.exe"],
+    ["?flavor=portable", "TISP.exe"],
     ["?flavor=checksums", "SHA256SUMS.txt"],
-    ["?flavor=nonsense", "ScreensPactSetup.exe"],
+    ["?flavor=nonsense", "TISP-Setup.exe"],
   ]) {
     const res = await request.get(`/download${query}`, { maxRedirects: 0 });
     expect(res.status()).toBe(302);

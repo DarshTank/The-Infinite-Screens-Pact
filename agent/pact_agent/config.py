@@ -15,7 +15,7 @@ from pathlib import Path
 
 APP_ID = "infinite-screens-pact"
 APP_NAME = "The Infinite Screens Pact"
-EXE_NAME = "ScreensPactAgent"
+EXE_NAME = "TISP"
 
 
 @dataclass(frozen=True)

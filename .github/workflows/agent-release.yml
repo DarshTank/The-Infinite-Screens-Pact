@@ -100,7 +100,7 @@ jobs:
       - name: Self-test the frozen build
         working-directory: agent
         run: |
-          $p = Start-Process -FilePath dist\ScreensPactAgent.exe -ArgumentList "--self-test", "selftest.json" -Wait -PassThru
+          $p = Start-Process -FilePath dist\TISP.exe -ArgumentList "--self-test", "selftest.json" -Wait -PassThru
           Get-Content selftest.json
           if ($p.ExitCode -ne 0) { Write-Error "Self-test failed"; exit 1 }
 
@@ -114,8 +114,8 @@ jobs:
       - name: Checksums
         working-directory: agent
         run: |
-          Copy-Item dist\ScreensPactAgent.exe build\Output\ScreensPactAgent.exe
-          $lines = foreach ($f in "build\Output\ScreensPactSetup.exe", "build\Output\ScreensPactAgent.exe") {
+          Copy-Item dist\TISP.exe build\Output\TISP.exe
+          $lines = foreach ($f in "build\Output\TISP-Setup.exe", "build\Output\TISP.exe") {
             "$((Get-FileHash $f -Algorithm SHA256).Hash.ToLower())  $(Split-Path $f -Leaf)"
           }
           $lines | Set-Content build\Output\SHA256SUMS.txt -Encoding ascii
@@ -132,14 +132,14 @@ jobs:
             $notes = @"
           Projector agent for Windows, version ${{ steps.version.outputs.version }}.
 
-          **Install:** download ``ScreensPactSetup.exe`` and run it. Windows SmartScreen warns because the build is unsigned: choose **More info**, then **Run anyway**. The agent then opens your browser to link this laptop.
+          **Install:** download ``TISP-Setup.exe`` and run it. Windows SmartScreen warns because the build is unsigned: choose **More info**, then **Run anyway**. The agent then opens your browser to link this laptop.
 
-          ``ScreensPactAgent.exe`` is the same agent without the installer (no Start menu entry, no right-click "Open with").
+          ``TISP.exe`` is the same agent without the installer (no Start menu entry, no right-click "Open with").
 
           Needs VLC 3.x from videolan.org.
           "@
             gh release create $tag --title "Projector agent $tag" --notes $notes
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
-          gh release upload $tag ScreensPactSetup.exe ScreensPactAgent.exe SHA256SUMS.txt --clobber
+          gh release upload $tag TISP-Setup.exe TISP.exe SHA256SUMS.txt --clobber
           if ($LASTEXITCODE -ne 0) { exit 1 }

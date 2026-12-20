@@ -1,7 +1,7 @@
 ; Installer for the projector agent (Inno Setup 6).
 ;
 ; Build (from agent/):  ISCC.exe build\installer.iss /DAppVersion=0.1.0
-; Output: agent\build\Output\ScreensPactSetup.exe
+; Output: agent\build\Output\TISP-Setup.exe
 ;
 ; Per-user install into %LOCALAPPDATA%\Programs: no UAC prompt, and every
 ; registry entry lives under HKCU.
@@ -11,8 +11,8 @@
 #endif
 
 #define AppName "The Infinite Screens Pact"
-#define ShortName "Screens Pact"
-#define AppExe "ScreensPactAgent.exe"
+#define ShortName "TISP"
+#define AppExe "TISP.exe"
 
 [Setup]
 ; Never change AppId: it lets an upgrade replace an existing install.
@@ -26,7 +26,7 @@ DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
 OutputDir=Output
-OutputBaseFilename=ScreensPactSetup
+OutputBaseFilename=TISP-Setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

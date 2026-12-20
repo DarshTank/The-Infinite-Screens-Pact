@@ -41,7 +41,7 @@ test-media/
 agent/build/config.json
 agent/build/pact.ico
 agent/build/Output/
-agent/build/ScreensPactAgent/
+agent/build/TISP/
 
 # Playwright
 apps/web/test-results/

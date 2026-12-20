@@ -88,7 +88,7 @@ Every push to `main` deploys to production.
 
 ## Ship the agent (GitHub Releases)
 
-The controller's **Download for Windows** button goes to `/download`, which redirects to `https://github.com/<repo>/releases/latest/download/ScreensPactSetup.exe`. The release workflow builds and uploads that file.
+The controller's **Download for Windows** button goes to `/download`, which redirects to `https://github.com/<repo>/releases/latest/download/TISP-Setup.exe`. The release workflow builds and uploads that file.
 
 One-time setup, under **Settings → Secrets and variables → Actions → Variables**:
 
@@ -101,13 +101,13 @@ One-time setup, under **Settings → Secrets and variables → Actions → Varia
 
 These are public web-config values; no secret ships in the exe. The repo must be **public** for the download to work without a GitHub login.
 
-To release: `git tag agent-v0.1.0 && git push origin agent-v0.1.0` (or run the workflow by hand with a version). It tests the agent, builds `ScreensPactAgent.exe` with PyInstaller, runs the frozen build's `--self-test`, wraps it in `ScreensPactSetup.exe` (Inno Setup, per-user, no admin rights), and attaches both with `SHA256SUMS.txt` to the release.
+To release: `git tag agent-v0.1.0 && git push origin agent-v0.1.0` (or run the workflow by hand with a version). It tests the agent, builds `TISP.exe` with PyInstaller, runs the frozen build's `--self-test`, wraps it in `TISP-Setup.exe` (Inno Setup, per-user, no admin rights), and attaches both with `SHA256SUMS.txt` to the release.
 
 ### First run on Windows
 
 The exe is unsigned, so SmartScreen warns on first run: click **More info**, then **Run anyway**. The installer:
 
-- installs to `%LOCALAPPDATA%\Programs\Screens Pact` with no UAC prompt;
+- installs to `%LOCALAPPDATA%\Programs\TISP` with no UAC prompt;
 - optionally starts the agent with Windows;
 - adds **Open with The Infinite Screens Pact** to the right-click menu for `.mkv`, `.mp4`, `.avi` and `.mov`.
 
