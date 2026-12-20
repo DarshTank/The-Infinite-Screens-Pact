@@ -1,0 +1,16 @@
+# Never upload local secrets or the private allowlist with `vercel deploy`.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+firebase/.allowed-emails
+firebase/database.rules.json
+firebase/service-account*.json
+agent/
+docs/
+**/node_modules
+**/.next
+**/test-results
+**/playwright-report
